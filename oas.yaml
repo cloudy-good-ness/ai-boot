@@ -1,0 +1,79 @@
+openapi: 3.0.2
+info:
+  title: Tube Service API
+  description: API for checking service health, retrieving the version, and downloading YouTube videos.
+  version: 1.0.0
+
+paths:
+  /tube/health-check:
+    head:
+      summary: Health check endpoint
+      description: Used for Kubernetes or other systems to check the health of the service.
+      responses:
+        "200":
+          description: Service is healthy
+
+  /tube/version:
+    get:
+      summary: Get application version
+      description: Returns the application version as a JSON string.
+      security:
+        - oauth2: ["read"]
+      responses:
+        "200":
+          description: Application version returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version:
+                    type: string
+                    example: "1.2.3"
+        "401":
+          description: Unauthorized
+
+  /tube/url:
+    post:
+      summary: Download YouTube video
+      description: Accepts a YouTube URL and initiates a download.
+      security:
+        - oauth2: ["write"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  example: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+      responses:
+        "200":
+          description: Download started
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Download started successfully."
+        "400":
+          description: Invalid URL format
+        "401":
+          description: Unauthorized
+
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.example.com/oauth2/authorize
+          tokenUrl: https://auth.example.com/oauth2/token
+          scopes:
+            read: Read access to version
+            write: Write access to initiate downloads
