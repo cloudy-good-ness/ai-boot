@@ -8,5 +8,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class VersionResponse {
-    private String version;
+    private String release;
+    private String semver;
 }

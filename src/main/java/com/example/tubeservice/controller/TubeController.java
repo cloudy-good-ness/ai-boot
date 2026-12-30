@@ -16,7 +16,8 @@ public class TubeController {
 
     private final TubeService tubeService;
 
-    @RequestMapping(value = "/health-check", method = RequestMethod.HEAD)
+    // Kubernetes HTTP probes use GET; HEAD is kept for existing callers
+    @RequestMapping(value = "/health-check", method = {RequestMethod.GET, RequestMethod.HEAD})
     public ResponseEntity<Void> healthCheck() {
         return ResponseEntity.ok().build();
     }

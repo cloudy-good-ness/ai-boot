@@ -1,0 +1,2 @@
+# Added to, and overrides, the main application.yml
+ISSUER_URI: https://auth.invalid/realms/internal
