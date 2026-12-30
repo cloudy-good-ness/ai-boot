@@ -20,7 +20,6 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/tube/health-check").permitAll()
-                .requestMatchers("/tube/version").hasAuthority("SCOPE_read")
                 .requestMatchers("/tube/url").hasAuthority("SCOPE_write")
                 .anyRequest().authenticated()
             )

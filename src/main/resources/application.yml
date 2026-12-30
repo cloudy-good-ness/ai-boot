@@ -3,11 +3,14 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: https://auth.example.com
-          jwk-set-uri: https://auth.example.com/.well-known/jwks.json
+          # The Keycloak realm that issues the portal's tokens. No default: a missing value must stop the service.
+          issuer-uri: ${ISSUER_URI}
+          jwk-set-uri: ${ISSUER_URI}/protocol/openid-connect/certs
 
 server:
   port: 8080
 
+# Set as image environment variables by the pipeline
 application:
-  version: 1.0.0
+  release: ${RELEASE_ID:local}
+  semver: ${SEMVER:0.0.0}

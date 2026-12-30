@@ -37,13 +37,35 @@ class TubeControllerTest {
     }
 
     @Test
-    void getVersionShouldReturnVersion() throws Exception {
-        when(tubeService.getVersion()).thenReturn(new VersionResponse("1.0.0"));
+    void healthCheckShouldAnswerGetForKubernetesProbes() throws Exception {
+        mockMvc.perform(get("/tube/health-check"))
+               .andExpect(status().isOk());
+    }
+
+    @Test
+    void getVersionShouldReturnReleaseAndSemverToAnySignedInUser() throws Exception {
+        when(tubeService.getVersion()).thenReturn(new VersionResponse("Release 42", "0.1.7"));
 
         mockMvc.perform(get("/tube/version")
-               .with(jwt().authorities(new SimpleGrantedAuthority("SCOPE_read"))))
+               .with(jwt().authorities(new SimpleGrantedAuthority("SCOPE_profile"))))
                .andExpect(status().isOk())
-               .andExpect(jsonPath("$.version").value("1.0.0"));
+               .andExpect(jsonPath("$.release").value("Release 42"))
+               .andExpect(jsonPath("$.semver").value("0.1.7"));
+    }
+
+    @Test
+    void getVersionShouldRejectAnonymousCallers() throws Exception {
+        mockMvc.perform(get("/tube/version"))
+               .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void downloadVideoShouldRejectTokensWithoutWriteScope() throws Exception {
+        mockMvc.perform(post("/tube/url")
+               .with(jwt().authorities(new SimpleGrantedAuthority("SCOPE_profile")))
+               .contentType(MediaType.APPLICATION_JSON)
+               .content("{\"url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\"}"))
+               .andExpect(status().isForbidden());
     }
 
     @Test

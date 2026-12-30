@@ -11,11 +11,14 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class TubeService {
 
-    @Value("${application.version}")
-    private String version;
+    @Value("${application.release}")
+    private String release;
+
+    @Value("${application.semver}")
+    private String semver;
 
     public VersionResponse getVersion() {
-        return new VersionResponse(version);
+        return new VersionResponse(release, semver);
     }
 
     public DownloadResponse downloadVideo(DownloadRequest request) {
